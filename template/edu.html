@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduTube - Educational Video Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #ff6b6b;
+            --secondary-color: #4ecdc4;
+            --accent-color: #45b7d1;
+            --dark-bg: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-light: #ffffff;
+            --text-muted: #b0b0b0;
+            --border-color: #404040;
+            --success-color: #51cf66;
+            --warning-color: #ffd43b;
+            --error-color: #ff6b6b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #2d2d2d 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 0;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-links a:hover {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            transform: translateY(-2px);
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .btn-outline:hover {
+            background: var(--accent-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        main {
+            margin-top: 100px;
+            padding: 2rem 0;
+        }
+
+        .app-container {
+            display: none;
+        }
+
+        .app-container.active {
+            display: block;
+        }
+
+        /* Login Form */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+
+        .login-form {
+            background: var(--card-bg);
+            padding: 3rem;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 3px rgba(69, 183, 209, 0.2);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+            min-height: 80vh;
+        }
+
+        .sidebar {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            height: fit-content;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-menu a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .main-content {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Video Grid */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .video-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-color);
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .video-info {
+            padding: 1.5rem;
+        }
+
+        .video-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-light);
+        }
+
+        .video-meta {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .video-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 8px;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: var(--accent-color);
+            transform: scale(1.05);
+        }
+
+        /* Channel Cards */
+        .channel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .channel-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .channel-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .channel-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .channel-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .channel-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .channel-info h3 {
+            margin-bottom: 0.25rem;
+            color: var(--text-light);
+        }
+
+        .channel-stats {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .channel-description {
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .channel-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: var(--error-color);
+            color: white;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            display: block;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* Coupon System */
+        .coupon-code {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-align: center;
+            margin: 1rem 0;
+            border: 2px dashed var(--accent-color);
+        }
+
+        .success-message {
+            background: var(--success-color);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .channel-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animation Classes */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .comments-section {
+            margin-top: 2rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 2rem;
+        }
+
+        .comment {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border-left: 3px solid var(--accent-color);
+        }
+
+        .comment-author {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .payment-section {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+            margin-top: 2rem;
+        }
+
+        .price-tag {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--success-color);
+            display: inline-block;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav class="container">
+            <div class="logo">EduTube</div>
+            <ul class="nav-links">
+                <li><a href="#" onclick="showSection('home')">🏠 Home</a></li>
+                <li><a href="#" onclick="showSection('channels')">📺 Channels</a></li>
+                <li><a href="#" onclick="showSection('courses')">🎓 Courses</a></li>
+                <li><a href="#" onclick="showSection('resources')">📚 Resources</a></li>
+            </ul>
+            <div class="user-actions">
+                <span id="userGreeting" style="display: none;">Welcome, <span id="username"></span>!</span>
+                <button class="btn btn-outline" onclick="logout()" id="logoutBtn" style="display: none;">Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- Login Section -->
+        <div id="loginSection" class="login-container">
+            <form class="login-form fade-in" onsubmit="handleLogin(event)">
+                <h2 style="text-align: center; margin-bottom: 2rem; background: linear-gradient(45deg, var(--primary-color), var(--secondary-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Welcome to EduTube</h2>
+                
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="loginUsername" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="loginPassword" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="userType">Account Type</label>
+                    <select id="userType" class="form-control">
+                        <option value="student">Student</option>
+                        <option value="creator">Content Creator</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Login</button>
+            </form>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboardSection" class="app-container">
+            <div class="dashboard">
+                <!-- Sidebar -->
+                <div class="sidebar">
+                    <ul class="sidebar-menu">
+                        <li><a href="#" onclick="showDashboard('overview')" class="active">📊 Overview</a></li>
+                        <li><a href="#" onclick="showDashboard('videos')">🎥 My Videos</a></li>
+                        <li><a href="#" onclick="showDashboard('channels')">📺 My Channels</a></li>
+                        <li><a href="#" onclick="showDashboard('courses')">🎓 Enrolled Courses</a></li>
+                        <li><a href="#" onclick="showDashboard('analytics')">📈 Analytics</a></li>
+                        <li><a href="#" onclick="showDashboard('monetization')">💰 Monetization</a></li>
+                        <li><a href="#" onclick="showDashboard('coupons')">🎫 Coupon Codes</a></li>
+                        <li><a href="#" onclick="showDashboard('settings')">⚙️ Settings</a></li>
+                    </ul>
+                </div>
+
+                <!-- Main Content -->
+                <div class="main-content">
+                    <!-- Overview Dashboard -->
+                    <div id="overviewContent" class="dashboard-content active">
+                        <h2 style="margin-bottom: 2rem;">Dashboard Overview</h2>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <span class="stat-number">12</span>
+                                <div class="stat-label">Videos Uploaded</div>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-number">3</span>
+                                <div class="stat-label">Channels Created</div>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-number">1.5K</span>
+                                <div class="stat-label">Total Views</div>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-number">$245</span>
+                                <div class="stat-label">Revenue</div>
+                            </div>
+                        </div>
+
+                        <h3>Recent Activity</h3>
+                        <div class="video-grid">
+                            <div class="video-card">
+                                <div class="video-thumbnail">📊</div>
+                                <div class="video-info">
+                                    <div class="video-title">Data Science Fundamentals</div>
+                                    <div class="video-meta">
+                                        <span>👀 245 views</span>
+                                        <span>👍 23 likes</span>
+                                    </div>
+                                    <div class="video-actions">
+                                        <button class="action-btn" onclick="likeVideo()">👍</button>
+                                        <button class="action-btn" onclick="shareVideo()">📤</button>
+                                        <button class="action-btn" onclick="showComments()">💬</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Videos Content -->
+                    <div id="videosContent" class="dashboard-content">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                            <h2>My Videos</h2>
+                            <button class="btn btn-primary" onclick="showModal('uploadModal')">➕ Upload Video</button>
+                        </div>
+                        
+                        <div class="video-grid">
+                            <div class="video-card">
+                                <div class="video-thumbnail">🐍</div>
+                                <div class="video-info">
+                                    <div class="video-title">Python Programming Basics</div>
+                                    <div class="video-meta">
+                                        <span>👀 456 views</span>
+                                        <span>👍 45 likes</span>
+                                        <span>💬 12 comments</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="video-card">
+                                <div class="video-thumbnail">🤖</div>
+                                <div class="video-info">
+                                    <div class="video-title">Machine Learning Intro</div>
+                                    <div class="video-meta">
+                                        <span>👀 789 views</span>
+                                        <span>👍 67 likes</span>
+                                        <span>💬 23 comments</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Channels Content -->
+                    <div id="channelsContent" class="dashboard-content">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                            <h2>My Channels</h2>
+                            <button class="btn btn-primary" onclick="showModal('createChannelModal')">➕ Create Channel</button>
+                        </div>
+                        
+                        <div class="channel-grid">
+                            <div class="channel-card">
+                                <div class="channel-header">
+                                    <div class="channel-avatar">CS</div>
+                                    <div class="channel-info">
+                                        <h3>Computer Science Hub</h3>
+                                        <div class="channel-stats">156 subscribers • 12 videos</div>
+                                    </div>
+                                </div>
+                                <div class="channel-description">
+                                    Comprehensive computer science tutorials and courses for beginners and advanced learners.
+                                </div>
+                                <div class="channel-actions">
+                                    <button class="btn btn-outline">✏️ Edit</button>
+                                    <button class="btn btn-primary">📊 Analytics</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Courses Content -->
+                    <div id="coursesContent" class="dashboard-content">
+                        <h2 style="margin-bottom: 2rem;">Enrolled Courses</h2>
+                        
+                        <div class="channel-grid">
+                            <div class="channel-card">
+                                <div class="channel-header">
+                                    <div class="channel-avatar">DS</div>
+                                    <div class="channel-info">
+                                        <h3>Data Science Masterclass</h3>
+                                        <div class="channel-stats">Progress: 75% • 8/12 lessons</div>
+                                    </div>
+                                </div>
+                                <div class="channel-description">
+                                    Complete data science course covering Python, statistics, and machine learning.
+                                </div>
+                                <div class="channel-actions">
+                                    <button class="btn btn-primary">📖 Continue Learning</button>
+                                    <button class="btn btn-outline">📚 Resources</button>
+                                </div>
+                                <div style="background: var(--accent-color); height: 4px; border-radius: 2px; margin-top: 1rem; width: 75%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Monetization Content -->
+                    <div id="monetizationContent" class="dashboard-content">
+                        <h2 style="margin-bottom: 2rem;">Monetization</h2>
+                        
+                        <div class="payment-section">
+                            <h3>Revenue Dashboard</h3>
+                            <div class="stats-grid" style="margin: 2rem 0;">
+                                <div class="stat-card">
+                                    <span class="stat-number">$245</span>
+                                    <div class="stat-label">This Month</div>
+                                </div>
+                                <div class="stat-card">
+                                    <span class="stat-number">$1,230</span>
+                                    <div class="stat-label">Total Earnings</div>
+                                </div>
+                                <div class="stat-card">
+                                    <span class="stat-number">45</span>
+                                    <div class="stat-label">Active Subscriptions</div>
+                                </div>
+                            </div>
+                            
+                            <h4>Pricing Plans</h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                                <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 10px;">
+                                    <h5>Basic Access</h5>
+                                    <div class="price-tag">$9.99/month</div>
+                                    <button class="btn btn-outline">Configure</button>
+                                </div>
+                                <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 10px;">
+                                    <h5>Premium Access</h5>
+                                    <div class="price-tag">$19.99/month</div>
+                                    <button class="btn btn-primary">Configure</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coupons Content -->
+                    <div id="couponsContent" class="dashboard-content">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                            <h2>Coupon Management</h2>
+                            <button class="btn btn-primary" onclick="generateCoupon()">🎫 Generate Coupon</button>
+                        </div>
+                        
+                        <div id="couponsList">
+                            <div style="background: rgba(255,255,255,0.05); padding: 2rem; border-radius: 15px; margin-bottom: 1rem;">
+                                <h4>Data Science Course - 50% Off</h4>
+                                <div class="coupon-code">DATASCI50</div>
+                                <div style="color: var(--text-muted); margin-bottom: 1rem;">
+                                    Expires: December 31, 2025 • Uses: 5/100
+                                </div>
+                                <button class="btn btn-outline">Edit</button>
+                                <button class="btn btn-primary" onclick="copyCoupon('DATASCI50')">Copy Code</button>
+                            </div>
+                        </div>
+
+                        <div style="background: rgba(255,255,255,0.05); padding: 2rem; border-radius: 15px; margin-top: 2rem;">
+                            <h4>Redeem Coupon Code</h4>
+                            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                                <input type="text" id="couponInput" class="form-control" placeholder="Enter coupon code" style="flex: 1;">
+                                <button class="btn btn-primary" onclick="redeemCoupon()">Redeem</button>
+                            </div>
+                            <div id="couponMessage"
